@@ -27,7 +27,7 @@ class UvProjectTests(unittest.TestCase):
             r"^uv_build>=.+,<0\.15$",
         )
         self.assertEqual(self.configuration["project"]["name"], "many-abis")
-        self.assertEqual(self.configuration["project"]["version"], "0.5.2")
+        self.assertEqual(self.configuration["project"]["version"], "0.5.3")
         self.assertEqual(self.configuration["project"]["requires-python"], ">=3.13")
         self.assertEqual(
             self.configuration["tool"]["uv"]["build-backend"]["module-name"],
