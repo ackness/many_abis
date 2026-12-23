@@ -24,7 +24,7 @@ class UvProjectTests(unittest.TestCase):
         )
         self.assertRegex(
             self.configuration["build-system"]["requires"][0],
-            r"^uv_build>=.+,<0\.14$",
+            r"^uv_build>=.+,<0\.15$",
         )
         self.assertEqual(self.configuration["project"]["name"], "many-abis")
         self.assertEqual(self.configuration["project"]["version"], "0.5.2")
@@ -65,8 +65,8 @@ class UvProjectTests(unittest.TestCase):
         packages = {package["name"]: package for package in lockfile["package"]}
         requirements = packages["many-abis"]["metadata"]["requires-dist"]
         for name, specifier, minimum in (
-            ("certifi", ">=2026.10.23", (2026, 10, 23)),
-            ("urllib3", ">=2.8.0,<3", (2, 8, 0)),
+            ("certifi", ">=2026.11.20", (2026, 11, 20)),
+            ("urllib3", ">=2.8.1,<3", (2, 8, 1)),
         ):
             with self.subTest(package=name):
                 self.assertIn(
@@ -76,6 +76,18 @@ class UvProjectTests(unittest.TestCase):
                 version = tuple(map(int, packages[name]["version"].split(".")))
                 self.assertGreaterEqual(version, minimum)
         self.assertLess(tuple(map(int, packages["urllib3"]["version"].split("."))), (3,))
+        constraints = lockfile.get("manifest", {}).get("constraints", [])
+        runtime_names = {requirement["name"] for requirement in requirements}
+        for name, specifier, minimum in (("docutils", ">=0.23.2", (0, 23, 2)),):
+            with self.subTest(package=name):
+                self.assertIn(
+                    name + specifier,
+                    self.configuration["tool"]["uv"]["constraint-dependencies"],
+                )
+                self.assertIn({"name": name, "specifier": specifier}, constraints)
+                self.assertNotIn(name, runtime_names)
+                version = tuple(map(int, packages[name]["version"].split(".")))
+                self.assertGreaterEqual(version, minimum)
 
 
 if __name__ == "__main__":
